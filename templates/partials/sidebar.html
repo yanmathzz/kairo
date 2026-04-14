@@ -1,0 +1,58 @@
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar__header">
+    <a href="{{ url_for('index') }}" class="sidebar__brand">
+      <div class="sidebar__logo">K</div>
+      <span>Kairo</span>
+    </a>
+    <a href="{{ url_for('new_task') }}" class="sidebar__new-btn">
+      + Nova tarefa
+    </a>
+  </div>
+
+  <div class="sidebar__section">
+    <p class="sidebar__section-label">Workspace</p>
+    <nav class="sidebar__nav">
+      <a href="{{ url_for('index') }}"
+         class="sidebar__link {% if request.endpoint == 'index' %}is-active{% endif %}">
+        <span class="sidebar__link-icon">🏠</span>
+        <span class="sidebar__link-name">Todas as tarefas</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="sidebar__divider"></div>
+
+  <div class="sidebar__section sidebar__section--grow">
+    <p class="sidebar__section-label">Projetos</p>
+    <nav class="sidebar__nav">
+      {% for project in projects %}
+        <a href="{{ url_for('project_detail', project_id=project.id) }}"
+           class="sidebar__link {% if request.endpoint == 'project_detail' and request.view_args.get('project_id') == project.id %}is-active{% endif %}">
+          <span style="font-size:0.9375rem; flex-shrink:0;">{{ project.emoji }}</span>
+          <span class="sidebar__link-name">{{ project.name }}</span>
+          <span class="sidebar__link-count">{{ project.task_count }}</span>
+        </a>
+      {% else %}
+        <p style="font-size:0.75rem; color:var(--text-3); padding:0.5rem 0.625rem; line-height:1.6;">
+          Nenhum projeto ainda.
+        </p>
+      {% endfor %}
+
+      <a href="{{ url_for('new_project') }}"
+         class="sidebar__link {% if request.endpoint == 'new_project' %}is-active{% endif %}"
+         style="color:var(--accent); margin-top:0.25rem;">
+        <span class="sidebar__link-icon">＋</span>
+        <span class="sidebar__link-name">Novo projeto</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="sidebar__footer">
+    <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+      <span class="theme-toggle__icon"></span>
+      <span id="themeLabel">Modo escuro</span>
+    </button>
+  </div>
+
+</aside>

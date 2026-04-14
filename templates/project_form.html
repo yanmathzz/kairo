@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Editar projeto{% else %}Novo projeto{% endif %} — Kairo{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+  <a href="{{ url_for('index') if mode == 'new' else url_for('project_detail', project_id=project.id) }}"
+     class="form-back">← Voltar</a>
+
+  <h1 class="form-title">
+    {% if mode == 'edit' %}Editar projeto{% else %}Novo projeto{% endif %}
+  </h1>
+
+  <form method="POST" novalidate>
+    <div class="form-card">
+
+      <!-- Name + Emoji -->
+      <div class="form-row">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label" for="name">Nome <em>*</em></label>
+          <input id="name" type="text" name="name" class="form-input"
+                 value="{{ form.get('name','') }}"
+                 placeholder="Ex: Site da empresa"
+                 required autocomplete="off" />
+        </div>
+
+        <div class="form-group" style="max-width:120px;">
+          <label class="form-label" for="emoji">Emoji</label>
+          <input id="emoji" type="text" name="emoji" class="form-input"
+                 value="{{ form.get('emoji','📁') }}"
+                 maxlength="2"
+                 placeholder="📁"
+                 style="text-align:center; font-size:1.25rem;" />
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Descrição</label>
+        <textarea id="description" name="description" class="form-textarea" rows="3"
+                  placeholder="Sobre o que é este projeto?">{{ form.get('description','') }}</textarea>
+      </div>
+
+      <!-- Color -->
+      <div class="form-group">
+        <label class="form-label">Cor do projeto</label>
+        <input type="hidden" id="colorInput" name="color" value="{{ form.get('color','#6366f1') }}" />
+        <div class="color-grid">
+          {% for color in ['#6366f1','#8b5cf6','#ec4899','#ef4444','#f97316','#eab308','#22c55e','#14b8a6','#0ea5e9','#64748b'] %}
+            <div class="color-swatch" data-color="{{ color }}"
+                 style="background:{{ color }};" title="{{ color }}"></div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{{ url_for('index') if mode == 'new' else url_for('project_detail', project_id=project.id) }}"
+           class="btn btn--secondary">Cancelar</a>
+        <button type="submit" class="btn btn--primary">
+          {% if mode == 'edit' %}Salvar alterações{% else %}Criar projeto{% endif %}
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}

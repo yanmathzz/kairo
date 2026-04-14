@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — Kairo{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+
+  <a href="{{ url_for('project_detail', project_id=task.project_id) if task.project_id else url_for('index') }}"
+     class="detail-back">← Voltar</a>
+
+  <div class="detail-card">
+
+    <!-- Top -->
+    <div class="detail-card__top">
+      <div class="detail-card__badges">
+        <span class="badge badge-status-{{ task.status | replace('_','-') }}">{{ task.status | status_label }}</span>
+        <span class="badge badge-priority-{{ task.priority }}">{{ task.priority | priority_label }}</span>
+        {% if task.project %}
+          <span class="badge" style="background:{{ task.project.color }}22; color:{{ task.project.color }}; border-color:{{ task.project.color }}44;">
+            {{ task.project.emoji }} {{ task.project.name }}
+          </span>
+        {% endif %}
+        {% if task.is_overdue %}
+          <span class="badge" style="background:var(--ov-bg); color:var(--ov-text); border-color:var(--urg-border);">
+            ⚠ Atrasada
+          </span>
+        {% elif task.is_due_today %}
+          <span class="badge" style="background:var(--med-bg); color:var(--med-text); border-color:var(--med-border);">
+            📅 Vence hoje
+          </span>
+        {% endif %}
+      </div>
+
+      <h1 class="detail-card__title">{{ task.title }}</h1>
+
+      {% if task.description %}
+        <p class="detail-card__desc">{{ task.description }}</p>
+      {% else %}
+        <p class="detail-card__desc detail-card__desc--empty">Sem descrição.</p>
+      {% endif %}
+
+      <!-- Tags -->
+      {% if task.tags %}
+        <div class="tags-row" style="margin-top:1rem;">
+          {% for tag in task.tags %}
+            <span class="tag-chip">{{ tag.name }}</span>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <!-- Subtasks checklist -->
+      {% set subs = task.subtasks %}
+      {% if subs %}
+        {% set sp = task.subtask_progress %}
+        <div class="subtask-checklist">
+          <div class="subtask-checklist__header">
+            <span class="subtask-checklist__label">Subtarefas</span>
+            <span class="subtask-checklist__prog">{{ sp.done }}/{{ sp.total }}</span>
+          </div>
+
+          <!-- Subtask progress bar -->
+          <div class="progress-bar-wrap" style="margin-bottom:0.75rem; padding:0.625rem 0.875rem;">
+            <div class="progress-bar-wrap__bar">
+              <div class="progress-bar-wrap__fill" data-width="{{ (sp.done / sp.total * 100) | int }}" data-subtask></div>
+            </div>
+            <span class="progress-bar-wrap__pct">{{ (sp.done / sp.total * 100) | int }}%</span>
+          </div>
+
+          {% for sub in subs %}
+            <div class="subtask-item {% if sub.done %}is-done{% endif %}"
+                 data-subtask-toggle data-task-id="{{ task.id }}" data-index="{{ loop.index0 }}">
+              <div class="subtask-item__check">{% if sub.done %}✓{% endif %}</div>
+              <span class="subtask-item__text">{{ sub.text }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Meta -->
+    <div class="detail-card__meta">
+      <div>
+        <p class="meta-item__label">Criada em</p>
+        <p class="meta-item__value">{{ task.created_at | format_date }}</p>
+      </div>
+      <div>
+        <p class="meta-item__label">Atualizada</p>
+        <p class="meta-item__value">{{ task.updated_at | format_date }}</p>
+      </div>
+      {% if task.due_date %}
+      <div>
+        <p class="meta-item__label">Vencimento</p>
+        <p class="meta-item__value"
+           style="{% if task.is_overdue %}color:var(--ov-text){% elif task.is_due_today %}color:var(--med-text){% endif %}">
+          {{ task.due_date | format_date }}
+        </p>
+      </div>
+      {% endif %}
+      <div>
+        <p class="meta-item__label">Prioridade</p>
+        <p class="meta-item__value">{{ task.priority | priority_label }}</p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="detail-card__actions">
+      <a href="{{ url_for('edit_task', task_id=task.id) }}" class="btn btn--primary">✎ Editar</a>
+
+      {% if task.status == 'todo' %}
+        <button class="btn btn--secondary" data-status-toggle
+                data-task-id="{{ task.id }}" data-next-status="in_progress">→ Iniciar</button>
+      {% elif task.status == 'in_progress' %}
+        <button class="btn btn--secondary" data-status-toggle
+                data-task-id="{{ task.id }}" data-next-status="done">✓ Concluir</button>
+      {% else %}
+        <button class="btn btn--secondary" data-status-toggle
+                data-task-id="{{ task.id }}" data-next-status="todo">↩ Reabrir</button>
+      {% endif %}
+
+      <button class="btn btn--danger" style="margin-left:auto;"
+              data-delete-url="{{ url_for('delete_task', task_id=task.id) }}"
+              data-name="{{ task.title }}">✕ Excluir</button>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

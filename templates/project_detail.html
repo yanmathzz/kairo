@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.emoji }} {{ project.name }} — Kairo{% endblock %}
+
+{% block content %}
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<div class="page-header">
+  <div class="page-header__left">
+    <p class="page-header__eyebrow" style="color:{{ project.color }};">
+      {{ project.emoji }} Projeto
+    </p>
+    <h1 class="page-header__title">{{ project.name }}</h1>
+    {% if project.description %}
+      <p class="page-header__sub">{{ project.description }}</p>
+    {% endif %}
+  </div>
+  <div class="page-header__actions">
+    <a href="{{ url_for('new_task', project_id=project.id) }}" class="btn btn--primary">+ Nova tarefa</a>
+    <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn btn--secondary">✎ Editar</a>
+    <button class="btn btn--ghost btn--sm"
+            data-delete-url="{{ url_for('delete_project', project_id=project.id) }}"
+            data-name="o projeto {{ project.name }}">✕</button>
+  </div>
+</div>
+
+<!-- ── Stats ────────────────────────────────────────────────── -->
+<div class="stats-row" style="grid-template-columns:repeat(4,1fr);">
+  <div class="stat-card stat-card--accent">
+    <p class="stat-card__label">Total</p>
+    <p class="stat-card__value">{{ project.task_count }}</p>
+  </div>
+  <div class="stat-card">
+    <p class="stat-card__label">A fazer</p>
+    <p class="stat-card__value">{{ project.tasks.filter_by(status='todo').count() }}</p>
+  </div>
+  <div class="stat-card stat-card--prog">
+    <p class="stat-card__label">Em progresso</p>
+    <p class="stat-card__value">{{ project.tasks.filter_by(status='in_progress').count() }}</p>
+  </div>
+  <div class="stat-card stat-card--done">
+    <p class="stat-card__label">Concluídas</p>
+    <p class="stat-card__value">{{ project.done_count }}</p>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-bar-wrap">
+  <span class="progress-bar-wrap__label">Progresso</span>
+  <div class="progress-bar-wrap__bar">
+    <div class="progress-bar-wrap__fill" data-width="{{ project.progress }}"
+         style="background:{{ project.color }};"></div>
+  </div>
+  <span class="progress-bar-wrap__pct" style="color:{{ project.color }};">{{ project.progress }}%</span>
+</div>
+
+<!-- ── Filters ──────────────────────────────────────────────── -->
+<form id="filterForm" method="GET" action="{{ url_for('project_detail', project_id=project.id) }}">
+  <div class="toolbar">
+    <div class="toolbar__search">
+      <span class="toolbar__search-ico">⌕</span>
+      <input type="search" id="searchInput" name="search" value="{{ search }}"
+             placeholder="Buscar…" autocomplete="off" />
+    </div>
+
+    <select name="status" class="filter-select">
+      <option value="" {% if not current_status %}selected{% endif %}>Todos os status</option>
+      <option value="todo"        {% if current_status=='todo' %}selected{% endif %}>A fazer</option>
+      <option value="in_progress" {% if current_status=='in_progress' %}selected{% endif %}>Em progresso</option>
+      <option value="done"        {% if current_status=='done' %}selected{% endif %}>Concluída</option>
+    </select>
+
+    <select name="priority" class="filter-select">
+      <option value="" {% if not current_priority %}selected{% endif %}>Todas as prioridades</option>
+      <option value="urgent" {% if current_priority=='urgent' %}selected{% endif %}>Urgente</option>
+      <option value="high"   {% if current_priority=='high'   %}selected{% endif %}>Alta</option>
+      <option value="medium" {% if current_priority=='medium' %}selected{% endif %}>Média</option>
+      <option value="low"    {% if current_priority=='low'    %}selected{% endif %}>Baixa</option>
+    </select>
+
+    <select name="sort" class="filter-select">
+      <option value="newest"   {% if current_sort=='newest'   %}selected{% endif %}>Mais recentes</option>
+      <option value="oldest"   {% if current_sort=='oldest'   %}selected{% endif %}>Mais antigas</option>
+      <option value="priority" {% if current_sort=='priority' %}selected{% endif %}>Por prioridade</option>
+      <option value="due_date" {% if current_sort=='due_date' %}selected{% endif %}>Por vencimento</option>
+    </select>
+
+    <div class="view-toggle">
+      <button type="button" class="view-toggle__btn" data-view="grid"   title="Grade">⊞</button>
+      <button type="button" class="view-toggle__btn" data-view="list"   title="Lista">☰</button>
+      <button type="button" class="view-toggle__btn" data-view="kanban" title="Kanban">⬛⬛</button>
+    </div>
+  </div>
+</form>
+
+<!-- ── Tasks ─────────────────────────────────────────────────── -->
+<div class="section-header">
+  <span class="section-header__title">Tarefas</span>
+  <span class="count-pill">{{ tasks | length }}</span>
+</div>
+
+{% if tasks %}
+
+  <!-- GRID -->
+  <div id="viewGrid">
+    <div class="task-grid">
+      {% for task in tasks %}{% include 'partials/task_card.html' %}{% endfor %}
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="viewList" style="display:none;">
+    <div class="task-list">
+      {% for task in tasks %}
+      <div class="task-list-item {% if task.is_done %}is-done{% endif %}"
+           data-href="{{ url_for('task_detail', task_id=task.id) }}">
+        <div class="task-list-item__check"></div>
+        <span class="task-list-item__title">{{ task.title }}</span>
+        <div class="task-list-item__meta">
+          {% if task.due_date %}
+            <span class="task-card__due {% if task.is_overdue %}is-overdue{% elif task.is_due_today %}is-today{% endif %}">
+              📅 {{ task.due_date | due_label }}
+            </span>
+          {% endif %}
+          <span class="badge badge-priority-{{ task.priority }}">{{ task.priority | priority_label }}</span>
+          <span class="badge badge-status-{{ task.status | replace('_','-') }}">{{ task.status | status_label }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- KANBAN -->
+  <div id="viewKanban" style="display:none;">
+    <div class="kanban-board">
+      {% for col_status, col_label, col_dot in [('todo','A fazer','dot-todo'),('in_progress','Em progresso','dot-in-progress'),('done','Concluída','dot-done')] %}
+      <div class="kanban-col" data-status="{{ col_status }}">
+        <div class="kanban-col__header">
+          <span class="kanban-col__dot {{ col_dot }}"></span>
+          <span class="kanban-col__title">{{ col_label }}</span>
+          <span class="kanban-col__count">{{ tasks | selectattr('status','equalto',col_status) | list | length }}</span>
+        </div>
+        <div class="kanban-col__body">
+          {% set col_tasks = tasks | selectattr('status','equalto',col_status) | list %}
+          {% if col_tasks %}
+            {% for task in col_tasks %}{% include 'partials/task_card.html' %}{% endfor %}
+          {% else %}
+            <div class="kanban-col__empty">Sem tarefas aqui</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state__icon">{{ project.emoji }}</div>
+    <h2 class="empty-state__title">Nenhuma tarefa neste projeto</h2>
+    <p class="empty-state__text">Crie a primeira tarefa para começar a organizar {{ project.name }}.</p>
+    <a href="{{ url_for('new_task', project_id=project.id) }}" class="btn btn--primary btn--lg">+ Nova tarefa</a>
+  </div>
+{% endif %}
+
+{% endblock %}

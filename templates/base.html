@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Kairo{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ── Sidebar ─────────────────────────────────────── -->
+  {% include 'partials/sidebar.html' %}
+
+  <!-- ── Sidebar overlay (mobile) ────────────────────── -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ── Main ──────────────────────────────────────────── -->
+  <div class="main">
+    <div class="page">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Mobile menu button ───────────────────────────────── -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">☰</button>
+
+<!-- ── Flash messages ───────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack" aria-live="polite">
+      {% for category, message in messages %}
+        <div class="flash flash--{{ category }}" role="alert">
+          <span>{% if category == 'success' %}✓{% elif category == 'error' %}✕{% else %}ℹ{% endif %}</span>
+          <span>{{ message }}</span>
+          <button class="flash__close" aria-label="Fechar">✕</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Delete dialog ────────────────────────────────────── -->
+<div class="dialog-overlay" id="deleteDialog" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog__icon">🗑️</div>
+    <h2 class="dialog__title">Confirmar exclusão</h2>
+    <p class="dialog__text">
+      Tem certeza que deseja excluir <strong id="dialogName"></strong>?
+      Esta ação não pode ser desfeita.
+    </p>
+    <div class="dialog__actions">
+      <button class="btn btn--secondary" id="dialogCancel">Cancelar</button>
+      <form id="dialogForm" method="POST">
+        <button type="submit" class="btn btn--danger">Excluir</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

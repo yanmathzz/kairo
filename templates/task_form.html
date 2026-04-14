@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Editar{% else %}Nova tarefa{% endif %} — Kairo{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+  <a href="{{ url_for('index') if mode == 'new' else url_for('task_detail', task_id=task.id) }}"
+     class="form-back">← Voltar</a>
+
+  <h1 class="form-title">
+    {% if mode == 'edit' %}Editar tarefa{% else %}Nova tarefa{% endif %}
+  </h1>
+
+  <form id="taskForm" method="POST" novalidate>
+    <div class="form-card">
+
+      <!-- Title -->
+      <div class="form-group">
+        <label class="form-label" for="title">Título <em>*</em></label>
+        <input id="title" type="text" name="title" class="form-input"
+               value="{{ form.get('title','') }}"
+               placeholder="Ex: Revisar proposta de cliente"
+               maxlength="200" data-max="200" data-count-el="titleCount"
+               required autocomplete="off" />
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="form-err">O título é obrigatório.</span>
+          <span class="form-hint" id="titleCount" style="margin-left:auto;"></span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label class="form-label" for="description">Descrição</label>
+        <textarea id="description" name="description" class="form-textarea"
+                  placeholder="Detalhe o que precisa ser feito…" rows="4">{{ form.get('description','') }}</textarea>
+      </div>
+
+      <!-- Priority + Status + Project -->
+      <div class="form-row-3">
+        <div class="form-group">
+          <label class="form-label" for="priority">Prioridade</label>
+          <select id="priority" name="priority" class="form-select">
+            <option value="low"    {% if form.get('priority')=='low'    %}selected{% endif %}>🟢 Baixa</option>
+            <option value="medium" {% if form.get('priority','medium')=='medium' %}selected{% endif %}>🟡 Média</option>
+            <option value="high"   {% if form.get('priority')=='high'   %}selected{% endif %}>🟠 Alta</option>
+            <option value="urgent" {% if form.get('priority')=='urgent' %}selected{% endif %}>🔴 Urgente</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-select">
+            <option value="todo"        {% if form.get('status','todo')=='todo'        %}selected{% endif %}>A fazer</option>
+            <option value="in_progress" {% if form.get('status')=='in_progress' %}selected{% endif %}>Em progresso</option>
+            <option value="done"        {% if form.get('status')=='done'         %}selected{% endif %}>Concluída</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="project_id">Projeto</label>
+          <select id="project_id" name="project_id" class="form-select">
+            <option value="">Sem projeto</option>
+            {% for p in projects %}
+              <option value="{{ p.id }}"
+                {% if form.get('project_id')|string == p.id|string
+                     or (project_id and project_id == p.id) %}selected{% endif %}>
+                {{ p.emoji }} {{ p.name }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <!-- Due date + Tags -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="due_date">Data de vencimento</label>
+          <input id="due_date" type="date" name="due_date" class="form-input"
+                 value="{{ form.get('due_date','') }}" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="tags">Tags</label>
+          <input id="tags" type="text" name="tags" class="form-input"
+                 value="{{ form.get('tags','') }}"
+                 placeholder="design, backend, urgente…"
+                 autocomplete="off" />
+          <span class="form-hint">Separe com vírgulas</span>
+        </div>
+      </div>
+
+      <!-- Subtasks -->
+      <div class="form-group">
+        <label class="form-label">Subtarefas</label>
+        <div id="subtaskContainer" class="subtask-list">
+          {% if mode == 'edit' and task.subtasks %}
+            {% for sub in task.subtasks %}
+              <div class="subtask-row">
+                <input type="checkbox" name="subtask_done" value="{{ loop.index0 }}"
+                       {% if sub.done %}checked{% endif %} title="Concluída" />
+                <input type="text" name="subtask_text" value="{{ sub.text }}"
+                       placeholder="Subtarefa…" autocomplete="off" />
+                <button type="button" class="subtask-remove" title="Remover">✕</button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        </div>
+        <button type="button" class="add-subtask-btn" id="addSubtaskBtn">
+          + Adicionar subtarefa
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{{ url_for('index') if mode == 'new' else url_for('task_detail', task_id=task.id) }}"
+           class="btn btn--secondary">Cancelar</a>
+        <button type="submit" class="btn btn--primary">
+          {% if mode == 'edit' %}Salvar alterações{% else %}Criar tarefa{% endif %}
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}
