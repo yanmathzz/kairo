@@ -34,7 +34,7 @@ def global_stats():
 def build_task_query(project_id=None):
     status   = request.args.get('status', '')
     priority = request.args.get('priority', '')
-    tag_id   = request.args.get('tag', '')
+    tag_id   = request.args.get('tag', type=int)
     sort     = request.args.get('sort', 'newest')
     search   = request.args.get('search', '').strip()
     view     = request.args.get('view', 'grid')
@@ -47,7 +47,7 @@ def build_task_query(project_id=None):
     if priority:
         q = q.filter_by(priority=priority)
     if tag_id:
-        q = q.filter(Task.tags.any(Tag.id == int(tag_id)))
+        q = q.filter(Task.tags.any(Tag.id == tag_id))
     if search:
         q = q.filter(Task.title.ilike(f'%{search}%'))
 

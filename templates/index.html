@@ -81,7 +81,7 @@
     <select name="tag" class="filter-select" aria-label="Tag">
       <option value="" {% if not current_tag %}selected{% endif %}>Todas as tags</option>
       {% for tag in all_tags %}
-        <option value="{{ tag.id }}" {% if current_tag == tag.id|string %}selected{% endif %}>{{ tag.name }}</option>
+        <option value="{{ tag.id }}" {% if current_tag == tag.id %}selected{% endif %}>{{ tag.name }}</option>
       {% endfor %}
     </select>
     {% endif %}
